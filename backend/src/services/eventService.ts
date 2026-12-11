@@ -1,5 +1,9 @@
 import { prisma } from '../db';
 import { AppError } from '../errors';
+import { Prisma } from '@prisma/client';
+
+
+const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
 export async function createEvent(input: any) {
   const { code, name, venue, category, date, price, seatsAvailable } = input ?? {};
@@ -21,4 +25,50 @@ export async function createEvent(input: any) {
   return prisma.event.create({
     data: { code, name, venue, category, date: when, price, seatsAvailable },
   });
+}
+
+
+
+
+function toNumber(v: unknown, label: string) {
+  const s = text(v);
+  if (s === undefined) return undefined;
+  const n = Number(s);
+  if (isNaN(n)) throw new AppError(400, `${label} must be a number`);
+  return n;
+}
+
+function toDate(v: unknown, label: string) {
+  const s = text(v);
+  if (s === undefined) return undefined;
+  const d = new Date(s);
+  if (isNaN(d.getTime())) throw new AppError(400, `${label} must be a valid date`);
+  return d;
+}
+
+// Upcoming events only, soonest first. All filters are optional.
+export async function searchEvents(filters: Record<string, unknown> = {}) {
+  const name = text(filters.name);
+  const venue = text(filters.venue);
+  const category = text(filters.category);
+  const minPrice = toNumber(filters.minPrice, 'minPrice');
+  const maxPrice = toNumber(filters.maxPrice, 'maxPrice');
+  const from = toDate(filters.from, 'from');
+  const to = toDate(filters.to, 'to');
+
+  const now = new Date();
+  const where: Prisma.EventWhereInput = {
+    date: { gte: from && from > now ? from : now, ...(to && { lte: to }) },
+    ...(name && { name: { contains: name, mode: 'insensitive' } }),
+    ...(venue && { venue: { contains: venue, mode: 'insensitive' } }),
+    ...(category && { category: { equals: category, mode: 'insensitive' } }),
+    ...((minPrice !== undefined || maxPrice !== undefined) && {
+      price: {
+        ...(minPrice !== undefined && { gte: minPrice }),
+        ...(maxPrice !== undefined && { lte: maxPrice }),
+      },
+    }),
+  };
+
+  return prisma.event.findMany({ where, orderBy: { date: 'asc' } });
 }
