@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireAuth, requireAdmin,authRequest } from '../middleware/auth';
-import { createEvent,searchEvents, updateEvent, deleteEvent } from '../services/eventService';
+import { createEvent,searchEvents, updateEvent, deleteEvent, addSeats } from '../services/eventService';
 import { bookTickets } from '../services/bookingService';
 
 export const eventsRouter = Router();
