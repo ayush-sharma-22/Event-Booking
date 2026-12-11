@@ -25,3 +25,44 @@ export async function bookTickets(userId: number, eventId: number, tickets: unkn
     });
   });
 }
+
+
+export function listMyBookings(userId: number) {
+  return prisma.booking.findMany({
+    where: { userId },
+    include: { event: true },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+export async function cancelBooking(userId: number, bookingId: number) {
+  if (!Number.isInteger(bookingId)) throw new AppError(404, 'Booking not found');
+
+  return prisma.$transaction(async (tx) => {
+    const booking = await tx.booking.findUnique({
+      where: { id: bookingId },
+      include: { event: true },
+    });
+    if (!booking) throw new AppError(404, 'Booking not found');
+    if (booking.userId !== userId) throw new AppError(403, 'Not your booking');
+    if (booking.status === 'CANCELLED') throw new AppError(400, 'Booking is already cancelled');
+    if (booking.event.date <= new Date()) {
+      throw new AppError(400, 'Event has already started');
+    }
+
+    // Only flips CONFIRMED to CANCELLED once, so a double-click
+    // can never return the seats twice.
+    const { count } = await tx.booking.updateMany({
+      where: { id: bookingId, status: 'CONFIRMED' },
+      data: { status: 'CANCELLED' },
+    });
+    if (count === 0) throw new AppError(400, 'Booking is already cancelled');
+
+    await tx.event.update({
+      where: { id: booking.eventId },
+      data: { seatsAvailable: { increment: booking.tickets } },
+    });
+
+    return tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
+  });
+}
