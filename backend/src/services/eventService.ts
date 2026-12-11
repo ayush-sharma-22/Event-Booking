@@ -72,3 +72,45 @@ export async function searchEvents(filters: Record<string, unknown> = {}) {
 
   return prisma.event.findMany({ where, orderBy: { date: 'asc' } });
 }
+
+export async function updateEvent(id: number, input: any) {
+  if (!Number.isInteger(id)) throw new AppError(404, 'Event not found');
+  const existing = await prisma.event.findUnique({ where: { id } });
+  if (!existing) throw new AppError(404, 'Event not found');
+
+  const { code, name, venue, category, date, price } = input ?? {};
+  const data: Prisma.EventUpdateInput = {};
+
+  for (const [key, value] of Object.entries({ code, name, venue, category })) {
+    if (value === undefined) continue;
+    if (typeof value !== 'string' || !value.trim()) {
+      throw new AppError(400, `${key} must be a non-empty string`);
+    }
+    (data as Record<string, unknown>)[key] = value.trim();
+  }
+  if (date !== undefined) {
+    const when = new Date(date);
+    if (isNaN(when.getTime())) throw new AppError(400, 'Invalid date');
+    data.date = when;
+  }
+  if (price !== undefined) {
+    if (typeof price !== 'number' || price < 0) throw new AppError(400, 'Price must be 0 or more');
+    data.price = price;
+  }
+
+  // The code must stay unique, but keeping the event's own code is fine.
+  const newCode = data.code as string | undefined;
+  if (newCode && newCode !== existing.code) {
+    const clash = await prisma.event.findUnique({ where: { code: newCode } });
+    if (clash) throw new AppError(409, 'Event code already exists');
+  }
+
+  return prisma.event.update({ where: { id }, data });
+}
+
+export async function deleteEvent(id: number) {
+  if (!Number.isInteger(id)) throw new AppError(404, 'Event not found');
+  const existing = await prisma.event.findUnique({ where: { id } });
+  if (!existing) throw new AppError(404, 'Event not found');
+  await prisma.event.delete({ where: { id } });
+}
