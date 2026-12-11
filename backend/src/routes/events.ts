@@ -1,6 +1,7 @@
 import { Router } from 'express';
-import { requireAuth, requireAdmin } from '../middleware/auth';
+import { requireAuth, requireAdmin,authRequest } from '../middleware/auth';
 import { createEvent,searchEvents, updateEvent, deleteEvent } from '../services/eventService';
+import { bookTickets } from '../services/bookingService';
 
 export const eventsRouter = Router();
 
@@ -41,6 +42,16 @@ eventsRouter.delete('/:id', requireAuth, requireAdmin, async (req, res, next) =>
   try {
     await deleteEvent(Number(req.params.id));
     res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+});
+
+
+eventsRouter.post('/:id/book', requireAuth, async (req: AuthRequest, res, next) => {
+  try {
+    const booking = await bookTickets(req.user!.id, Number(req.params.id), req.body?.tickets);
+    res.status(201).json(booking);
   } catch (err) {
     next(err);
   }
