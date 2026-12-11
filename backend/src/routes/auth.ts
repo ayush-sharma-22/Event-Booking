@@ -3,6 +3,7 @@ import { AppError } from '../errors';
 import { registerUser, loginUser } from '../services/authService';
 
 
+
 export const authRouter = Router();
 
 authRouter.post('/register', async (req, res, next) => {
@@ -28,3 +29,4 @@ authRouter.post('/login', async (req, res, next) => {
     next(err);
   }
 });
+
