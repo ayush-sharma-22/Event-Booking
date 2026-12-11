@@ -40,5 +40,10 @@
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
     "skipLibCheck": true,
+
+
+    "verbatimModuleSyntax": false,
+    "esModuleInterop": true,
+    "types": ["node", "jest"],
   }
 }
