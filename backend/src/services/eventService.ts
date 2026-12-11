@@ -114,3 +114,19 @@ export async function deleteEvent(id: number) {
   if (!existing) throw new AppError(404, 'Event not found');
   await prisma.event.delete({ where: { id } });
 }
+
+
+export async function addSeats(id: number, seats: unknown) {
+  if (typeof seats !== 'number' || !Number.isInteger(seats) || seats < 1) {
+    throw new AppError(400, 'seats must be a whole number of at least 1');
+  }
+  if (!Number.isInteger(id)) throw new AppError(404, 'Event not found');
+
+  const existing = await prisma.event.findUnique({ where: { id } });
+  if (!existing) throw new AppError(404, 'Event not found');
+
+  return prisma.event.update({
+    where: { id },
+    data: { seatsAvailable: { increment: seats } },
+  });
+}

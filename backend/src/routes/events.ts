@@ -56,3 +56,12 @@ eventsRouter.post('/:id/book', requireAuth, async (req: AuthRequest, res, next) 
     next(err);
   }
 });
+
+
+eventsRouter.post('/:id/add-seats', requireAuth, requireAdmin, async (req, res, next) => {
+  try {
+    res.json(await addSeats(Number(req.params.id), req.body?.seats));
+  } catch (err) {
+    next(err);
+  }
+});
