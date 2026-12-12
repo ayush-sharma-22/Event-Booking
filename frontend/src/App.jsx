@@ -5,6 +5,8 @@ import Navbar from './components/Navbar'
 import AuthPage from './pages/AuthPage'
 import Dashboard from './pages/Dashboard'
 import Events from './pages/Events'
+import MyBookings from './pages/MyBookings'
+import AdminPanel from './pages/AdminPanel'
 
 function ProtectedLayout() {
   const { user } = useAuth()
@@ -18,7 +20,14 @@ function ProtectedLayout() {
     </div>
   )
 }
+
+function AdminOnly() {
+  const { user } = useAuth()
+  return user.role === 'ADMIN' ? <Outlet /> : <Navigate to="/" replace />
+}
+
 function App() {
+
 
   return (
     <>
@@ -30,8 +39,8 @@ function App() {
           <Route element={<ProtectedLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="events" element={<Events />} />
-            <Route path="bookings" element={<p>My bookings come next</p>} />
-            <Route path="admin" element={<p>Admin panel comes next</p>} />
+            <Route path="bookings" element={<MyBookings />} />
+            <Route path="admin" element={<AdminPanel />} />
           </Route>
         </Routes>
       </AuthProvider>
