@@ -1,8 +1,38 @@
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
+import AuthProvider from './AuthProvider'
+import { useAuth } from './auth-context'
+import Navbar from './components/Navbar'
+import AuthPage from './pages/AuthPage'
+
+function ProtectedLayout() {
+  const { user } = useAuth()
+  if (!user) return <Navigate to="/login" replace />
+  return (
+    <div className="min-h-screen bg-gray-50 text-gray-900">
+      <Navbar />
+      <main className="max-w-6xl mx-auto p-6">
+        <Outlet />
+      </main>
+    </div>
+  )
+}
 function App() {
 
   return (
     <>
-      <h1 className='bg-red-500'>hello</h1>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/register" element={<AuthPage mode="register" />} />
+          <Route element={<ProtectedLayout />}>
+            <Route index element={<p>Events come next</p>} />
+            <Route path="bookings" element={<p>My bookings come next</p>} />
+            <Route path="admin" element={<p>Admin panel comes next</p>} />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
     </>
   )
 }
