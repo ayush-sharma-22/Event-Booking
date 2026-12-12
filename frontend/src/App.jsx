@@ -3,6 +3,8 @@ import AuthProvider from './AuthProvider'
 import { useAuth } from './auth-context'
 import Navbar from './components/Navbar'
 import AuthPage from './pages/AuthPage'
+import Dashboard from './pages/Dashboard'
+import Events from './pages/Events'
 
 function ProtectedLayout() {
   const { user } = useAuth()
@@ -26,7 +28,8 @@ function App() {
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route element={<ProtectedLayout />}>
-            <Route index element={<p>Events come next</p>} />
+            <Route index element={<Dashboard />} />
+            <Route path="events" element={<Events />} />
             <Route path="bookings" element={<p>My bookings come next</p>} />
             <Route path="admin" element={<p>Admin panel comes next</p>} />
           </Route>

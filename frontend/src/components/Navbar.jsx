@@ -13,7 +13,7 @@ export default function Navbar() {
   return (
     <nav className="border-b border-gray-200 bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-        <Link to="/" className="flex items-center gap-2">
+        <NavLink to="/" className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-white">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor"
               strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -22,14 +22,17 @@ export default function Navbar() {
             </svg>
           </span>
           <span className="font-semibold text-gray-900">Ticket Booking System</span>
-        </Link>
-
+        </NavLink>
+        
+        <div>
+            <NavLink to="/" end className={linkClass}>Dashboard</NavLink>
+            <NavLink to='/events' className={linkClass}>Book Tickets</NavLink>
+            <NavLink to="/bookings" className={linkClass}>My Bookings</NavLink>
+            {user?.role === 'ADMIN' && (
+                <NavLink to="/admin" className={linkClass}>Admin</NavLink>
+            )}
+        </div>
         <div className="flex items-center gap-1">
-          <NavLink to="/" end className={linkClass}>Events</NavLink>
-          <NavLink to="/bookings" className={linkClass}>My Bookings</NavLink>
-          {user?.role === 'ADMIN' && (
-            <NavLink to="/admin" className={linkClass}>Admin</NavLink>
-          )}
           <button
             onClick={() => { logout(); navigate('/login') }}
             className="ml-2 rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
