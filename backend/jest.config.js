@@ -9,4 +9,5 @@ module.exports = {
     ...tsJestTransformCfg,
   },
   setupFiles: ['<rootDir>/jest.setup.ts'],
+  collectCoverageFrom: ['src/**/*.ts', '!src/server.ts', '!src/__test__/**']
 };

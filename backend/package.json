@@ -6,7 +6,8 @@
     "dev": "ts-node-dev src/server.ts",
     "test": "jest --runInBand",
     "db:test": "dotenv -e .env.test -- prisma db push",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts",
+    "test:coverage": "jest --runInBand --coverage"
   },
   "keywords": [],
   "author": "",

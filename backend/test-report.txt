@@ -1,0 +1,38 @@
+
+> backend@1.0.0 test:coverage
+> jest --runInBand --coverage
+
+PASS src/__test__/bookings.create.test.ts
+PASS src/__test__/bookings.manage.test.ts
+PASS src/__test__/events.manage.test.ts
+PASS src/__test__/events.addSeats.test.ts
+PASS src/__test__/events.list.test.ts
+PASS src/__test__/events.create.test.ts
+PASS src/__test__/auth.login.test.ts
+PASS src/__test__/auth.registration.test.ts
+--------------------|---------|----------|---------|---------|-------------------
+File                | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+--------------------|---------|----------|---------|---------|-------------------
+All files           |   90.78 |    84.45 |     100 |    95.4 |                   
+ src                |     100 |      100 |     100 |     100 |                   
+  app.ts            |     100 |      100 |     100 |     100 |                   
+  db.ts             |     100 |      100 |     100 |     100 |                   
+  errors.ts         |     100 |      100 |     100 |     100 |                   
+ src/middleware     |   86.95 |    83.33 |     100 |      85 |                   
+  auth.ts           |   93.33 |      100 |     100 |    92.3 | 20                
+  errorHandler.ts   |      75 |       50 |     100 |   71.42 | 9-10              
+ src/routes         |   97.67 |    76.92 |     100 |   97.67 |                   
+  auth.ts           |   92.85 |    76.92 |     100 |   92.85 | 20                
+  bookings.ts       |     100 |      100 |     100 |     100 |                   
+  events.ts         |     100 |      100 |     100 |     100 |                   
+ src/services       |   88.19 |    85.27 |     100 |   95.65 |                   
+  authService.ts    |     100 |      100 |     100 |     100 |                   
+  bookingService.ts |   91.89 |       88 |     100 |     100 | 5,39,59           
+  eventService.ts   |   84.26 |    83.33 |     100 |   92.95 | 19,87,92-94       
+--------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 8 passed, 8 total
+Tests:       57 passed, 57 total
+Snapshots:   0 total
+Time:        10.686 s, estimated 11 s
+Ran all test suites.
