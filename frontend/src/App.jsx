@@ -40,7 +40,9 @@ function App() {
             <Route index element={<Dashboard />} />
             <Route path="events" element={<Events />} />
             <Route path="bookings" element={<MyBookings />} />
-            <Route path="admin" element={<AdminPanel />} />
+            <Route element={<AdminOnly/>}>
+              <Route path="admin" element={<AdminPanel />} />
+            </Route> 
           </Route>
         </Routes>
       </AuthProvider>
